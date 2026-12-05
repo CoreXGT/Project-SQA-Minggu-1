@@ -14,14 +14,16 @@ public class ScholarshipEvaluatorTest {
         String applicantName = scanner.nextLine().trim();
         System.out.print("Pendidikan (SMK/D3/S1/S2)      : ");
         String educationLevel = scanner.nextLine().trim().toUpperCase();
-        // if (educationLevel.equalsIgnoreCase("SMK")
-        // || educationLevel.equalsIgnoreCase("D3")
-        // || educationLevel.equalsIgnoreCase("S1")
-        // || educationLevel.equalsIgnoreCase("S2")) {
-        // System.out.println("Input valid: " + educationLevel);
-        // } else {
-        // System.out.println("Input tidak valid!");
-        // }
+
+        if (educationLevel.equalsIgnoreCase("SMK")
+                || educationLevel.equalsIgnoreCase("D3")
+                || educationLevel.equalsIgnoreCase("S1")
+                || educationLevel.equalsIgnoreCase("S2")) {
+            System.out.println("Input valid: " + educationLevel);
+        } else {
+            System.out.println("Input tidak valid!");
+        }
+
         System.out.print("Skor Tes Logika (0.0 - 100.0)  : ");
         double logicScore = scanner.nextDouble();
         System.out.print("Skor Tes Coding (0.0 - 100.0)  : ");
