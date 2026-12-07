@@ -23,7 +23,8 @@ public class BankTranferAudit_Day4 {
                         "Rek Asal:[^|]+\\|\\s*" +
                         "Rek Tujuan:\\s*(?<bank>[A-Z]+)-(?<rekening>\\d+)\\s*\\((?<nama>[^)]+)\\)\\s*\\|\\s*" +
                         "Nominal:\\s*(?<nominal>Rp\\s*[\\d.]+,\\d{2})\\s*\\|\\s*" +
-                        "Tipe:\\s*(?<tipe>BI-FAST|REALTIME_ONLINE|RTGS)");
+                        "Tipe:\\s*(?<tipe>BI-FAST|REALTIME_ONLINE|RTGS)\\s*\\|\\s*" +
+                        "Status:\\s*(?<status>[A-Z]+)");
 
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         NumberFormat rupiah = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
@@ -41,6 +42,7 @@ public class BankTranferAudit_Day4 {
                 String rekening = m.group("rekening");
                 String nama = m.group("nama");
                 String tipe = m.group("tipe");
+                String status = m.group("status");
 
                 // 1. Bersihkan teks nominal: hapus "Rp", titik, spasi; koma desimal jadi titik
                 String nominalBersih = m.group("nominal")
@@ -75,6 +77,11 @@ public class BankTranferAudit_Day4 {
                     LocalTime jam = waktu.toLocalTime();
                     if (jam.isAfter(RTGS_CUTOFF)) {
                         statusKliring = "[PENDING_NEXT_DAY_SETTLEMENT]";
+                        // System.out.println(status);
+                        // if (status.equals("SUCCES")) {
+                        // System.out.println("Status tidak sesuai");
+                        // }
+
                     } else {
                         statusKliring = "[SAME_DAY_SETTLED]";
                     }
@@ -83,18 +90,32 @@ public class BankTranferAudit_Day4 {
                 System.out.println("Kode        : " + kode);
                 System.out.println("Waktu       : " + fmt.format(waktu));
                 // System.out.println("Waktu : " + waktu);
+
                 System.out.println("Tujuan      : " + nama + " (" + bank + "-" + rekening + ")");
                 System.out.println("Tipe        : " + tipe);
                 System.out.println("Nominal     : " + rupiah.format(nominal));
                 System.out.println("Biaya Admin : " + rupiah.format(biayaAdmin));
                 System.out.println("Total Debit : " + rupiah.format(totalDebit));
+
                 // System.out.println("Nominal : " + nominal);
                 // System.out.println("Biaya Admin : " + biayaAdmin);
                 // System.out.println("Total Debit : " + totalDebit);
+
                 if (statusKliring != null) {
                     System.out.println("Status Kliring : " + statusKliring);
+                    if (status.equals("SUCCESS")) {
+                        System.out.println("STATUS TIDAK SESUAI <----------------------------------------");
+                    }
                 }
-                System.out.println("---");
+
+                // System.out.println();
+                // System.out.println("=== REKAPITULASI ===");
+                // System.out.printf("Total Transfer Bersih : Rp %s%n", rupiah.format(nominal));
+                // System.out.printf("Total Biaya Admin Perbankan : Rp %s%n",
+                // rupiah.format(biayaAdmin));
+                // System.out.printf("Total Pengurangan Saldo (Grand Debit) : Rp %s%n",
+                // rupiah.format(totalDebit));
+                System.out.println("----------------------------------------");
             }
         }
     }
